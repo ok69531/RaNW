@@ -1,0 +1,24 @@
+{
+  "model": "CAL+",
+  "metric": "val_interp_auc",
+  "value": 0.6429279140077361,
+  "val_acc": 0.9944444444444445,
+  "val_interp_auc": 0.6429279140077361,
+  "hparams": {
+    "lr": 0.005,
+    "hidden": 128,
+    "c": 0.1,
+    "o": 1.0,
+    "co": 1.0,
+    "beta": 0.5,
+    "cat_or_add": "add"
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

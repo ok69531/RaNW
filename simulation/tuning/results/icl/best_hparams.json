@@ -1,0 +1,21 @@
+{
+  "model": "ICL",
+  "metric": "val_interp_auc",
+  "value": 0.8091144666429745,
+  "val_acc": 0.8314814814814815,
+  "val_interp_auc": 0.8091144666429745,
+  "hparams": {
+    "lr": 0.01,
+    "hidden": 64,
+    "drop_out": 0.2,
+    "weight_decay": 0.0
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

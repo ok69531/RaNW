@@ -1,0 +1,22 @@
+{
+  "model": "DIR",
+  "metric": "val_interp_auc",
+  "value": 0.870942265795207,
+  "val_acc": 0.412962962962963,
+  "val_interp_auc": 0.870942265795207,
+  "hparams": {
+    "net_lr": 0.005,
+    "channels": 128,
+    "r": 0.25,
+    "alpha": 0.1,
+    "pretrain": 5
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

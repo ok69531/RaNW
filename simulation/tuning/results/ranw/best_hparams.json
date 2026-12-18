@@ -1,0 +1,29 @@
+{
+  "model": "RaNW",
+  "metric": "val_interp_auc",
+  "value": 0.9967359276255814,
+  "val_acc": 0.9833333333333334,
+  "val_interp_auc": 0.9967359276255814,
+  "hparams": {
+    "lr": 0.005,
+    "hidden_dim": 128,
+    "readout": "max",
+    "extractor_dropout_p": 0.5,
+    "tau": 1.0,
+    "prior_weight": 0.9,
+    "prior_loss_coef": 0.05,
+    "num_reference_graphs": "64",
+    "kernel_tau": 1.0,
+    "nw_smoothing": 0.1,
+    "kernel_output_dim": 4,
+    "kernel_dropout_p": 0.0
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

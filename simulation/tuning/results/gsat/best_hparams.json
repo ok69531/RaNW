@@ -1,0 +1,21 @@
+{
+  "model": "GSAT",
+  "metric": "val_interp_auc",
+  "value": 0.8144317099048708,
+  "val_acc": 0.7111111111111111,
+  "val_interp_auc": 0.8144317099048708,
+  "hparams": {
+    "lr": 0.005,
+    "hidden_dim": 128,
+    "info_loss_coef": 0.01,
+    "init_r": 0.9
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

@@ -1,0 +1,22 @@
+{
+  "model": "GMT",
+  "metric": "val_interp_auc",
+  "value": 0.7655746509268272,
+  "val_acc": 0.7111111111111111,
+  "val_interp_auc": 0.7655746509268272,
+  "hparams": {
+    "lr": 0.005,
+    "hidden_dim": 128,
+    "info_loss_coef": 0.1,
+    "init_r": 0.9,
+    "final_r": 0.1
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

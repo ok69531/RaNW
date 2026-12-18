@@ -1,0 +1,21 @@
+# Python 3.9, versions of the environment the experiments were run in (CUDA 11.8).
+# torch_scatter and torch_sparse: install from https://data.pyg.org/whl/torch-2.0.1+cu118.html (see README)
+torch==2.0.1
+torch_scatter==2.1.2
+torch_sparse==0.6.18
+torch_geometric==2.3.1
+ogb==1.3.6
+rdkit==2025.9.2
+networkx==3.2.1
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.6.1
+pandas==2.3.3
+matplotlib==3.9.4
+tqdm==4.69.0
+wandb==0.26.1
+
+# TopInG (toping/) only; additionally: conda install -c conda-forge graph-tool
+gudhi==3.11.0
+joblib==1.5.3
+ninja==1.13.2

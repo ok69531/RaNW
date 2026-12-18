@@ -1,0 +1,17 @@
+{
+  "model": "RaNW-MLP",
+  "hparams": {
+    "hidden_dim": 128,
+    "readout": "max",
+    "extractor_dropout_p": 0.5,
+    "tau": 1.0,
+    "prior_weight": 0.9,
+    "prior_loss_coef": 0.05,
+    "lr": 0.001,
+    "clf_hidden_dim": 128,
+    "clf_dropout_p": 0.2
+  },
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

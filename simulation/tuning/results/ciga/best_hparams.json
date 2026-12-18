@@ -1,0 +1,14 @@
+{
+  "model": "CIGA",
+  "hparams": {
+    "lr": 0.005,
+    "emb_dim": 64,
+    "dropout": 0.0,
+    "r": 0.1,
+    "contrast": 2,
+    "spu_coe": 2
+  },
+  "epochs": 100,
+  "batch_size": 128,
+  "data_seed": 0
+}

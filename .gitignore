@@ -1,0 +1,36 @@
+# data and checkpoints
+/dataset/
+/saved_model/
+
+# generated results
+/simulation/output/
+/simulation/unsupervised/output*/
+/simulation/tuning/results/*/trials.csv
+/visualization/figures/
+/analysis/figures/
+/analysis/scores/
+
+# logs and experiment tracking
+wandb/
+wandb_key.txt
+logs*/
+*.log
+SLURM*
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.cache/
+
+# local environment
+.env
+.venv/
+.vscode/
+.idea/
+.DS_Store
+
+# etc
+analysis
+visualization
