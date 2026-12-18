@@ -5,8 +5,7 @@ import collections
 import numpy as np
 import torch
 
-from simulation.metrics.consistent_recall import (consistent_recall_at_k, pair_consistent_recall, pair_recall_consistency,
-                                                  recall_consistency_at_k, topk_core_edge_ids)
+from simulation.metrics.recall import topk_core_edge_ids
 from simulation.metrics.context_sensitivity import canonical_record
 
 from simulation.data.common import EDGE_TYPE_TO_ID
@@ -138,110 +137,6 @@ def check_reproducibility(cfg, log=print):
                 raise SimulationConstructionError(f'reproducibility: {split} graphs differ between two builds '
                                                   f'with data_seed={cfg.data_seed}')
     log(f'Check R (two builds with data_seed={cfg.data_seed} are identical): PASS')
-
-
-def _toy_result(pair_id, context_id, physical_scores, num_core, reverse_noise=0.0):
-    """A fake `evaluate_graphs` result of one graph. Every physical edge appears in both directions, edges 0..num_core-1 are the
-    core, and the two copies are shifted by +-reverse_noise."""
-    n = len(physical_scores)
-    s = np.asarray(physical_scores, dtype=float)
-    cid = np.concatenate([np.arange(n), np.arange(n)])
-    return {'edge_score': np.concatenate([s - reverse_noise, s + reverse_noise]),
-            'canonical_edge_id': cid,
-            'is_core_edge': (cid < num_core).astype(float),
-            'core_edge_id': np.where(cid < num_core, cid, -1),
-            'pair_id': pair_id, 'context_id': context_id, 'num_core_edges': num_core}
-
-
-def _toy_scores(n_edges, top):
-    """Scores whose top-len(top) edges are exactly `top`, in that order."""
-    s = np.linspace(0.5, 0.1, n_edges)  # arbitrary decreasing background
-    for rank, e in enumerate(top):
-        s[e] = 10.0 - rank
-    return s
-
-
-def check_recall_consistency_toy_cases(log=print):
-    """Cases with known Recall@k, Pairwise CR@k and Triple CR@k. Edges 0..3 are the core e1..e4, x = edge 4, y = edge 5."""
-    n, nc = 10, 4
-    seen, both = {'seen': [0, 1, 2]}, {'seen': [0, 1, 2], 'unseen': [3, 4, 5]}
-    names = ['ER', 'BA', 'WS', 'Tree', 'RGG', 'SBM']
-
-    def recs_for(tops, reverse_noise=0.0):
-        return [canonical_record(_toy_result(0, c, _toy_scores(n, t), nc, reverse_noise)) for c, t in enumerate(tops)]
-
-    # ER={e1..e4}, BA={e1,e2,e3,x}, WS={e1,e2,e4,y}
-    recs = recs_for([[0, 1, 2, 3], [0, 1, 2, 4], [0, 1, 3, 5]], reverse_noise=0.03)
-    one = pair_recall_consistency(recs)
-    assert one['rationale_topk'] == 4 and one['recalls'] == [1.0, 0.75, 0.75], one
-    assert one['pairwise'] == {(0, 1): 0.75, (0, 2): 0.75, (1, 2): 0.5} and one['triple'] == 0.5, one
-    m = recall_consistency_at_k(recs, seen, family_names=names)
-    assert abs(m['seen_recall_at_k'] - (1 + 0.75 + 0.75) / 3) < 1e-12, m
-    assert abs(m['seen_pairwise_consistent_recall_at_k'] - (0.75 + 0.75 + 0.5) / 3) < 1e-12, m  # 0.666666...
-    assert m['seen_triple_consistent_recall_at_k'] == 0.5, m
-    assert m['seen_triple_consistent_recall_at_k'] == consistent_recall_at_k(recs, seen)['seen_consistent_recall_at_k']
-    assert m['seen_pairwise_cr_er_ba'] == 0.75 and m['seen_pairwise_cr_ba_ws'] == 0.5 and m['recall_at_k_er'] == 1.0, m
-    # a context edge that outscores e4 displaces it from the top-k
-    recs = recs_for([[0, 1, 2, 7, 3], [0, 1, 2, 3], [0, 1, 2, 3]])
-    m = recall_consistency_at_k(recs, seen)
-    assert abs(m['seen_recall_at_k'] - (0.75 + 1 + 1) / 3) < 1e-12 and m['seen_triple_consistent_recall_at_k'] == 0.75, m
-    # Seen and Unseen are independent: perfect Seen, disjoint Unseen
-    recs = recs_for([[0, 1, 2, 3]] * 3 + [[0, 1, 4, 5], [2, 3, 4, 5], [4, 5, 6, 7]])
-    m = recall_consistency_at_k(recs, both)
-    assert m['seen_triple_consistent_recall_at_k'] == 1.0 and m['unseen_triple_consistent_recall_at_k'] == 0.0, m
-    assert m['unseen_pairwise_consistent_recall_at_k'] == 0.0 and abs(m['unseen_recall_at_k'] - (0.5 + 0.5 + 0) / 3) < 1e-12, m
-    # the orderings checked by recall_consistency_at_k hold on random scores
-    rng = np.random.default_rng(0)
-    for t in range(300):
-        nc_t = int(rng.integers(2, 7))
-        recs = [canonical_record(_toy_result(t, c, rng.random(n + 3), nc_t)) for c in range(6)]
-        m = recall_consistency_at_k(recs, both)
-        for st in ('seen', 'unseen'):
-            assert (m[f'{st}_triple_consistent_recall_at_k'] <= m[f'{st}_pairwise_consistent_recall_at_k'] + 1e-12
-                    <= m[f'{st}_recall_at_k'] + 2e-12), m
-    log('Check Recall@k / Pairwise CR@k / Triple CR@k (toy case: 1, 0.75/0.75/0.5 -> 0.6667, 0.5; top-k competition with context '
-        'edges; Seen/Unseen independent; Triple <= Pairwise <= Recall and Pairwise <= min Recall on 300 random cores): PASS')
-
-
-def check_consistent_recall_toy_cases(log=print):
-    """Cases with known Consistent Recall@k. Edges 0..3 are the core e1..e4, edges 4.. belong to the context; k = 4."""
-    n, nc = 10, 4
-    seen = {'seen': [0, 1, 2]}
-
-    def run(tops, reverse_noise=0.0):
-        recs = [canonical_record(_toy_result(0, c, _toy_scores(n, t), nc, reverse_noise)) for c, t in enumerate(tops)]
-        return recs, consistent_recall_at_k(recs, seen)
-
-    # Top4: ER={e1..e4}, BA={e1,e2,e3,x}, WS={e1,e2,e3,y} -> CR@4 = 3/4
-    recs, m = run([[0, 1, 2, 3], [0, 1, 2, 4], [0, 1, 2, 5]], reverse_noise=0.03)
-    assert abs(m['seen_consistent_recall_at_k'] - 0.75) < 1e-12, m
-    assert abs(m['seen_recall_at_k'] - (1 + 0.75 + 0.75) / 3) < 1e-12, m
-    # every context finds some core edges, but none is found in all three -> CR@4 = 0
-    recs, m = run([[0, 1, 4, 5], [1, 2, 4, 5], [2, 3, 4, 5]])
-    assert m['seen_consistent_recall_at_k'] == 0.0 and abs(m['seen_recall_at_k'] - 0.5) < 1e-12, m
-    # k counts physical edges, and core edges compete with context edges
-    rec = canonical_record(_toy_result(0, 0, _toy_scores(n, [0, 1, 2, 7, 3]), nc, reverse_noise=0.03))
-    sel, k = topk_core_edge_ids(rec)
-    assert k == 4 and len(rec['scores']) == n and sel == {0, 1, 2}, (sel, k)
-    # ties do not favor the core edges, which have the smallest ids
-    rec = canonical_record(_toy_result(0, 0, np.ones(n), nc))
-    assert topk_core_edge_ids(rec)[0] == topk_core_edge_ids(rec)[0]
-    crs = []
-    for t in range(400):
-        recs = [canonical_record(_toy_result(t, c, np.ones(n), nc)) for c in range(3)]
-        crs.append(consistent_recall_at_k(recs, seen)['seen_consistent_recall_at_k'])
-    chance = (nc / n) ** 3  # expected CR of a random choice of k edges per context
-    assert abs(np.mean(crs) - chance) < 0.04 and np.mean(crs) < 0.2, (np.mean(crs), chance)
-    # CR <= min Recall on random scores
-    rng = np.random.default_rng(0)
-    for t in range(300):
-        recs = [canonical_record(_toy_result(t, c, rng.random(n), nc)) for c in range(6)]
-        m = consistent_recall_at_k(recs, {'seen': [0, 1, 2], 'unseen': [3, 4, 5]})
-        for f, name in ((0, 'seen'), (3, 'unseen')):
-            cr, rec_ = pair_consistent_recall(recs[f:f + 3])
-            assert cr <= min(rec_) + 1e-12
-    log('Check CR (toy cases: CR@4 = 3/4 and 0; physical-edge k with directed duplicates; context edges compete '
-        'for the top-k; deterministic and core-neutral ties (all-equal scores give chance-level CR); CR <= min per-context Recall on 300 random cores): PASS')
 
 
 def check_edge_score_alignment_via_evaluate(model_name, adapter, sample_data, log):

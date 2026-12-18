@@ -21,8 +21,6 @@ Reported separately for the Seen and the Unseen contexts, as mean and standard d
 
 * **Interpretation AUC**: per-graph ROC-AUC of the edge scores against the core edges, averaged over graphs.
 * **Recall@k**: share of the core edges among the top-k edges of a graph, k = the number of core edges.
-* **Consistent Recall@k**: share of the core edges that are among the top-k edges in all three contexts of a setting, averaged over the
-  test cores. `evaluate_recall_consistency.py` also reports the pairwise variant.
 * Accuracy and Context Sensitivity are saved as diagnostics.
 
 The two directed copies of an edge are averaged, all edges of the graph compete for the top k, and ties are broken by a fixed
@@ -32,12 +30,11 @@ random permutation.
 
 ```bash
 python -m simulation.main --model ranw        # also: cal calplus ciga dir gmt gsat icl toping ranwmlp
-python -m simulation.main --model toping --epochs 60 --batch_size 32
 python -m simulation.main --model gsat --mode smoke      # pipeline check: tiny data, 1 seed, 3 epochs
 ```
 
 Each model is trained with 10 seeds (`--num_runs`) and its tuned hyperparameters, `tuning/results/{model}/best_hparams.json`.
-TopInG has no tuned file and runs with its own defaults; the second command gives the epochs and batch size used for it.
+TopInG has no tuned file and runs with its own defaults.
 
 `--num_reference_graphs K` sets the number of reference graphs of RaNW (default: the tuned value, 64). For the reference-count
 figure, train RaNW once per K:
@@ -50,7 +47,6 @@ for K in 2 4 8 16 32 64 128; do python -m simulation.main --model ranw --num_ref
 
 ```bash
 python -m simulation.plot_context_swap                         # main figure and table, reference-count figure, example graph
-python -m simulation.evaluate_recall_consistency --all-models  # Recall@k, Pairwise and Triple Consistent Recall@k
 python -m simulation.compare_heads                             # RaNW against RaNW-MLP
 python -m simulation.evaluate_ranw_accuracy                    # accuracy recomputed from the saved RaNW checkpoints
 python -m simulation.reference_visualization                   # test graphs with their most similar reference graphs
@@ -62,9 +58,9 @@ They read the results of `simulation.main`; models without results are skipped b
 ## Hyperparameter tuning (`tuning/`)
 
 ```bash
-python -m simulation.tuning --model gsat --num_trials 30
-python -m simulation.tuning --model gsat --num_trials 30 --backend wandb    # key in wandb_key.txt
-python -m simulation.tuning --model ranwmlp --num_trials 30                 # after RaNW, whose encoder values it inherits
+python -m simulation.tuning --model gsat --num_trials 10
+python -m simulation.tuning --model gsat --num_trials 10 --backend wandb    # key in wandb_key.txt
+python -m simulation.tuning --model ranwmlp --num_trials 10                 # after RaNW, whose encoder values it inherits
 ```
 
 Random search over `tuning/spaces.py`. A trial is scored by the mean validation interpretation AUC over 3 seeds; the test graphs are
@@ -100,5 +96,5 @@ output/context_swap/                context_swap_{summary,all_models_raw}.csv, c
 ## Tests
 
 ```bash
-python -m simulation.tests.test_consistent_recall          # or any other module of simulation/tests
+python -m simulation.tests.test_ranw_mlp                  # or any other module of simulation/tests
 ```

@@ -5,7 +5,7 @@
 
 Output, in {output_root}/context_swap/ (models without results are skipped):
     context_swap_summary.csv                      mean / std over seeds
-    context_swap_table.{tex,md}                   interpretation AUC and Consistent Recall@k, Seen and Unseen
+    context_swap_table.{tex,md}                   interpretation AUC and Recall@k, Seen and Unseen
     figures/seen_unseen_performance.{png,pdf}
     reference_count_summary.csv                   RaNW against its number of reference graphs K
     figures/reference_count.{png,pdf}
@@ -30,9 +30,9 @@ from simulation.results_io import (load_main_results, main_summary, load_referen
 
 logging.basicConfig(format='%(message)s', level=logging.INFO)
 
-_TABLE_NOTE = ('Mean \u00b1 std over training seeds. AUC: Interpretation AUC. CR@k: Consistent Recall@k, the fraction '
-               'of ground-truth rationale edges that stay in the top-k edges (k = number of ground-truth edges) in every '
-               'context of the setting (Seen: ER/BA/WS, Unseen: Tree/RGG/SBM). RaNW is the Nadaraya-Watson '
+_TABLE_NOTE = ('Mean \u00b1 std over training seeds. AUC: Interpretation AUC. Recall@k: the fraction '
+               'of ground-truth rationale edges among the top-k edges (k = number of ground-truth edges) of a graph '
+               '(Seen: ER/BA/WS, Unseen: Tree/RGG/SBM). RaNW is the Nadaraya-Watson '
                'XGNN.')
 
 
@@ -43,9 +43,8 @@ def _fmt(mean, std, d=3):
 
 
 def write_tables(summary, root):
-    header = ['Model', 'Seen AUC', 'Seen CR@k', 'Unseen AUC', 'Unseen CR@k']
-    cols = ['seen_interpretation_auc', 'seen_consistent_recall_at_k',
-            'unseen_interpretation_auc', 'unseen_consistent_recall_at_k']
+    header = ['Model', 'Seen AUC', 'Seen Recall@k', 'Unseen AUC', 'Unseen Recall@k']
+    cols = ['seen_interpretation_auc', 'seen_recall_at_k', 'unseen_interpretation_auc', 'unseen_recall_at_k']
     rows = [[MODEL_DISPLAY_NAMES[r['model']]] + [_fmt(r[f'{c}_mean'], r[f'{c}_std']) for c in cols]
             for _, r in summary.iterrows()]
 
@@ -57,7 +56,7 @@ def write_tables(summary, root):
     tex = ['\\begin{tabular}{lcccc}', '\\toprule',
            ' & '.join(['Model', '\\multicolumn{2}{c}{Seen}', '\\multicolumn{2}{c}{Unseen}']) + ' \\\\',
            '\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}',
-           ' & '.join([''] + ['AUC', 'CR@k'] * 2) + ' \\\\', '\\midrule']
+           ' & '.join([''] + ['AUC', 'Recall@k'] * 2) + ' \\\\', '\\midrule']
     tex += [' & '.join(c.replace('\u00b1', '$\\pm$') for c in r) + ' \\\\' for r in rows]
     tex += ['\\bottomrule', '\\end{tabular}', '% ' + _TABLE_NOTE]
     with open(os.path.join(root, 'context_swap_table.tex'), 'w') as f:

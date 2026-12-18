@@ -43,7 +43,7 @@ from sklearn.metrics import roc_auc_score  # noqa: E402
 from torch_geometric.loader import DataLoader  # noqa: E402
 
 from simulation import plot_tsne as base  # noqa: E402  (load_dataset, SEEN_FAMILIES)
-from simulation.metrics.consistent_recall import topk_core_edge_ids  # noqa: E402
+from simulation.metrics.recall import topk_core_edge_ids  # noqa: E402
 from simulation.ranw_restore import build_model_args, embed_graphs, read_state_dict  # noqa: E402
 from simulation.ranw_restore import restore_model as restore_e2e_ranw  # noqa: E402
 from simulation.unsupervised import plot_tsne_frozen as frozen  # noqa: E402  (restore_model of the frozen runs)

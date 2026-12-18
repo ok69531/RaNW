@@ -1,8 +1,8 @@
 """Hyperparameter tuning of one model on the context-swap simulation: random search over simulation/tuning/spaces.py, locally
 (--backend local, default) or as a wandb sweep (--backend wandb, key in wandb_key.txt).
 
-    python -m simulation.tuning --model gsat --num_trials 30
-    python -m simulation.tuning --model gsat --num_trials 30 --backend wandb
+    python -m simulation.tuning --model gsat --num_trials 10
+    python -m simulation.tuning --model gsat --num_trials 10 --backend wandb
     python -m simulation.tuning --model ranw --mode smoke --num_trials 2
 
 A trial is scored by the mean validation interpretation AUC over `--num_runs` seeds (`--metric val_acc`: validation accuracy);
@@ -56,7 +56,7 @@ def get_args():
     parser.add_argument('--model', type=str, default=None,
                         help=f'model to tune (one per invocation): {", ".join(SUPPORTED_MODEL_ALIASES)}')
     parser.add_argument('--backend', choices=['wandb', 'local'], default='local')
-    parser.add_argument('--num_trials', type=int, default=30, help='random-search trials (wandb: agent count)')
+    parser.add_argument('--num_trials', type=int, default=10, help='random-search trials (wandb: agent count)')
     parser.set_defaults(num_runs=3)  # training runs per trial
     parser.add_argument('--metric', choices=list(METRICS), default='val_interp_auc')
     parser.add_argument('--mode', choices=['full', 'smoke'], default='full',

@@ -45,7 +45,7 @@ from module.utils import set_seed  # noqa: E402
 from simulation.config import SimConfig  # noqa: E402
 from simulation.data import dataset_cache_path, load_or_build_dataset  # noqa: E402
 from simulation.experiments.context_swap import evaluate_context_swap  # noqa: E402
-from simulation.metrics.consistent_recall import topk_core_edge_ids  # noqa: E402
+from simulation.metrics.recall import topk_core_edge_ids  # noqa: E402
 from simulation.metrics.context_sensitivity import canonical_record  # noqa: E402
 from simulation.metrics.interpretation import accuracy, interpretation_auc  # noqa: E402
 from simulation.models.ranw_adapter import RaNWAdapter  # noqa: E402
@@ -325,7 +325,7 @@ def tune(kind, dataset, args, device):
     cfg = SimConfig(batch_size=model_args.batch_size)
     adapter = make_adapter(kind, cfg, model, best['reference_loader'], device)
     metrics, _ = evaluate_context_swap(adapter.evaluate_graphs(dataset['test'], batch_size=model_args.batch_size))
-    names = ['interpretation_auc', 'recall_at_k', 'accuracy', 'consistent_recall_at_k']
+    names = ['interpretation_auc', 'recall_at_k', 'accuracy']
     with open(os.path.join(out_dir, 'test_results.csv'), 'w', newline='') as f:
         writer = csv.writer(f)
         writer.writerow(['setting', *names])

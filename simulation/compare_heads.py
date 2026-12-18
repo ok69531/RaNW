@@ -1,8 +1,7 @@
 """Comparison of the prediction heads: RaNW (Nadaraya-Watson) against RaNW-MLP (2-layer MLP classifier).
 
 Reads output/context_swap/ranw/refs_{K}/raw_results.csv and output/context_swap/ranw_mlp/raw_results.csv and reports, for the
-Seen and Unseen test contexts, the mean +- std over seeds of the interpretation AUC, Recall@k, Consistent Recall@k and the
-accuracy, plus the difference of the means.
+Seen and Unseen test contexts, the mean +- std over seeds of the interpretation AUC, Recall@k and the accuracy, plus the difference of the means.
 
     python -m simulation.compare_heads             # -> output/context_swap/head_comparison/head_comparison.{csv,md,tex}
     python -m simulation.compare_heads --num_reference_graphs 32
@@ -25,10 +24,10 @@ from simulation.config import add_cli_args, from_args
 logging.basicConfig(format='%(message)s', level=logging.INFO)
 
 # (column suffix, header) of each setting; the raw_results.csv columns are f'{setting}_{suffix}'
-METRICS = [('interpretation_auc', 'AUC'), ('recall_at_k', 'Recall@k'), ('consistent_recall_at_k', 'CR@k'), ('accuracy', 'Acc')]
+METRICS = [('interpretation_auc', 'AUC'), ('recall_at_k', 'Recall@k'), ('accuracy', 'Acc')]
 SETTINGS = ('seen', 'unseen')
 NOTE = ('Mean ± std over training seeds. AUC: Interpretation AUC. Recall@k: fraction of the k top-ranked edges (k = number of ground-truth core '
-        'edges) that are core edges. CR@k: Consistent Recall@k (core edges kept in the top-k of every context of the setting). Acc: classification '
+        'edges) that are core edges. Acc: classification '
         'accuracy. Seen: ER/BA/WS, Unseen: Tree/RGG/SBM. RaNW: Nadaraya-Watson head; RaNW-MLP: the same model with a 2-layer MLP classifier.')
 
 

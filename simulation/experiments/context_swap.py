@@ -3,10 +3,9 @@ contexts, Seen (ER, BA, WS) and Unseen (Tree, RGG, SBM).
 
 Main metrics, per setting:
   Interpretation AUC     per-graph ROC-AUC of the edge scores against the core edges, averaged over graphs
-  Consistent Recall@k    fraction of the core edges that are among the top-k edges in every context of the setting
-                         (metrics/consistent_recall.py), averaged over test cores
+  Recall@k               share of the core edges among the top-k edges of a graph (metrics/recall.py), averaged over graphs
 
-Diagnostics: Recall@k, the AUC pooled over all edges, accuracy, and Context Sensitivity.
+Diagnostics: Recall@k per context, the AUC pooled over all edges, accuracy, and Context Sensitivity.
 
 Output, in {output_root}/context_swap/{model_dir}/ (RaNW: ranw/refs_{K}/):
     raw_results.csv              one row per seed
@@ -31,9 +30,8 @@ from simulation.data import load_or_build_dataset
 from simulation.data.context_swap import FAMILY_NAMES, SEEN_FAMILIES, UNSEEN_FAMILIES
 from simulation.model_names import MODEL_DIR_NAMES
 from simulation.models import MODEL_REGISTRY, build_adapter
-from simulation.sanity_checks import (check_consistent_recall_toy_cases, check_edge_score_alignment_via_evaluate,
-                                      check_reproducibility, run_data_checks)
-from simulation.metrics.consistent_recall import consistent_recall_at_k
+from simulation.sanity_checks import check_edge_score_alignment_via_evaluate, check_reproducibility, run_data_checks
+from simulation.metrics.recall import recall_at_k
 from simulation.metrics.context_sensitivity import (EPS, canonical_record, context_sensitivity,
                                                     core_score_matrices, score_range)
 from simulation.metrics.interpretation import accuracy, interpretation_auc, interpretation_auc_pooled
@@ -44,17 +42,15 @@ SETTINGS = {'seen': SEEN_FAMILIES, 'unseen': UNSEEN_FAMILIES}
 
 # metrics shown on the console
 SHOWN_METRICS = ['seen_interpretation_auc', 'seen_recall_at_k', 'unseen_interpretation_auc', 'unseen_recall_at_k']
-MAIN_METRICS = ['seen_interpretation_auc', 'unseen_interpretation_auc',
-                'seen_consistent_recall_at_k', 'unseen_consistent_recall_at_k']
-DIAGNOSTICS = (['seen_recall_at_k', 'unseen_recall_at_k']
-               + [f'recall_at_k_{n.lower()}' for n in FAMILY_NAMES]
+MAIN_METRICS = ['seen_interpretation_auc', 'unseen_interpretation_auc', 'seen_recall_at_k', 'unseen_recall_at_k']
+DIAGNOSTICS = ([f'recall_at_k_{n.lower()}' for n in FAMILY_NAMES]
                + ['seen_interpretation_auc_pooled', 'unseen_interpretation_auc_pooled',
                   'seen_accuracy', 'unseen_accuracy',
                   'seen_context_sensitivity_raw', 'unseen_context_sensitivity_raw',
                   'seen_context_sensitivity', 'unseen_context_sensitivity',
                   'attribution_min', 'attribution_max', 'attribution_range'])
 # column that identifies the metric schema of a results file
-SCHEMA_COLUMN = 'seen_consistent_recall_at_k'
+SCHEMA_COLUMN = 'seen_recall_at_k'
 
 
 def model_output_dir(cfg, model_name):
@@ -99,8 +95,8 @@ def evaluate_context_swap(results, eps=EPS, rel_tol=1e-6):
         if n_entries not in (n_phys, 2 * n_phys):
             raise RuntimeError(f'pair {rec["pair_id"]}: {n_entries} edge-score entries for {n_phys} physical edges')
 
-    # Consistent Recall@k and Recall@k
-    m = consistent_recall_at_k(records, SETTINGS, family_names=FAMILY_NAMES)
+    # Recall@k
+    m = recall_at_k(records, SETTINGS, family_names=FAMILY_NAMES)
 
     # Context Sensitivity, with one min-max range over all six contexts
     lo, hi = score_range(records)
@@ -213,7 +209,6 @@ def run_context_swap_experiment(cfg: SimConfig, model_name, seeds=None, use_cach
         raise ValueError(f'--num_reference_graphs {k_ref} exceeds the batch size {cfg.batch_size} '
                          f'(a target has at most {cfg.batch_size - 1} other graphs in its batch); '
                          f'use K <= {cfg.batch_size} or raise --batch_size')
-    check_consistent_recall_toy_cases(log=logging.info)
 
     seeds = seeds if seeds is not None else cfg.seed_list()
     out_dir = model_output_dir(cfg, model_name)

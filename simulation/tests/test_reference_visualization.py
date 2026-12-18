@@ -10,7 +10,7 @@ import torch
 
 from simulation.data.common import assemble_graph_data
 from simulation.data.motifs import NUM_CORE_NODES, build_core, core_canonical_edges
-from simulation.metrics.consistent_recall import topk_core_edge_ids
+from simulation.metrics.recall import topk_core_edge_ids
 from simulation.metrics.context_sensitivity import canonical_record
 from simulation.ranw_restore import kernel_matrix
 from simulation.reference_visualization import (format_sim, physical_edge_endpoints, retrieve, select_top_edges, sqdist_matrix,

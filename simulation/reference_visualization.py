@@ -6,7 +6,7 @@ not used for the retrieval. The reference set is the evaluation reference subset
 training graphs (`--pool train`).
 
 The thick black edges are the model's top-k edges by importance, k = the number of ground-truth core edges of the graph, with
-the ranking of Recall@k (metrics/consistent_recall.py).
+the ranking of Recall@k (metrics/recall.py).
 
 The test cores are visited in a random order (`--pick_seed`), and a target is drawn only if its Recall@k is at least
 `--min_recall` (default 1.0) and its references come from at least `--min_ref_contexts` (default 2) contexts, until
@@ -50,7 +50,7 @@ from simulation.config import add_cli_args, from_args, resolve_device  # noqa: E
 from simulation.data import load_or_build_dataset  # noqa: E402
 from simulation.data.context_swap import FAMILY_NAMES, SEEN_FAMILIES, UNSEEN_FAMILIES  # noqa: E402
 from simulation.data.motifs import CORE_CLASSES, core_canonical_edges  # noqa: E402
-from simulation.metrics.consistent_recall import tie_break_keys, topk_core_edge_ids  # noqa: E402
+from simulation.metrics.recall import tie_break_keys, topk_core_edge_ids  # noqa: E402
 from simulation.ranw_restore import (Checks, KERNEL_TOL, RestoreError, check_embeddings, check_kernel, check_saved_results,  # noqa: E402
                                    embed_graphs, kernel_matrix, nw_probabilities, ref_loader_indices, restore_model)
 
@@ -78,7 +78,7 @@ def retrieve(sqdist_row, pool_idx, n):
 
 
 def topk_edge_order(rec):
-    """Physical edges of a graph, most important first, with the ranking of Recall@k (consistent_recall.topk_core_edge_ids)."""
+    """Physical edges of a graph, most important first, with the ranking of Recall@k (recall.topk_core_edge_ids)."""
     return np.lexsort((tie_break_keys(rec), -np.asarray(rec['scores'], dtype=float)))
 
 
