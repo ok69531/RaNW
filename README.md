@@ -40,11 +40,7 @@ All datasets are stored in `dataset/` (`--data_root`). Most of them are download
 
 - Downloaded: MUTAG, Mutagenicity, NCI1, PROTEINS, DD, IMDB-BINARY, IMDB-MULTI, COLLAB, REDDIT-BINARY (TUDataset), benzene (GraphXAI)
 - Generated: spmotif (`--bias` sets the spurious correlation), BA-HouseGrid, BA-HouseAndGrid, BA-HouseOrGrid
-- BA-2motif must be downloaded manually:
-```
-mkdir -p dataset/BA-2motif/raw
-curl -L -o dataset/BA-2motif/raw/BA-2motif.pkl https://raw.githubusercontent.com/flyingdoog/PGExplainer/master/dataset/BA-2motif.pkl
-```
+- Included in this repository: BA-2motif (`dataset/BA-2motif/raw/BA-2motif.pkl`)
 
 The datasets are split at random into 80 / 10 / 10 % by the run seed; spmotif has fixed splits.
 
